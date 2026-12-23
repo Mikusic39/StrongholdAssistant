@@ -44,8 +44,10 @@ internal static class CanonicalAdapter
         if (m.Round is null || m.Gold is null || m.Level is null) missing.Add("economy");
         if (m.Hp is null || m.InitialHp is null) missing.Add("hp/initialHp");
 
-        var losses = ext.Losses ?? input.History.OrderBy(h => h.Round).Select(h => (int?)h.Loss).TakeLast(3).ToArray();
-        var leaks = ext.Leaks ?? input.History.OrderBy(h => h.Round).Select(h => (int?)h.Leaks).TakeLast(3).ToArray();
+        // HostApi.ShopInputs uses R-1 first and keeps missing rounds in place.
+        var recent = Enumerable.Range(1, 3).Select(n => input.History.LastOrDefault(h => h.Round == m.Round - n)).ToArray();
+        var losses = ext.Losses ?? recent.Select(h => h?.Loss).ToArray();
+        var leaks = ext.Leaks ?? recent.Select(h => h?.Leaks).ToArray();
 
         var state = new MatchState
         {
@@ -67,7 +69,8 @@ internal static class CanonicalAdapter
             Covenants = MatchFact<MatchCovenant[]?>.Of(input.Bonds.Select(b => new MatchCovenant
             {
                 Id = MatchFact<string?>.Of(MapCovenantId(b.Id, covenantShipMap)),
-                Incomplete = MatchFact<bool?>.Of(!b.Active),
+                // Below the activation threshold does not imply a disabled covenant.
+                Incomplete = MatchFact<bool?>.Of(b.Incomplete),
                 Level = MatchFact<int?>.Of(b.Tier),
                 Layers = MatchFact<int?>.Of(b.Layers),
                 Count = MatchFact<int?>.Of(b.Count),

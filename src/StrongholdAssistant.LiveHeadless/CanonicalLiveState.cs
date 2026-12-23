@@ -74,6 +74,7 @@ public sealed record CanonicalBond
     public int Tier { get; init; }
     public int Layers { get; init; }
     public bool Active { get; init; }
+    public bool? Incomplete { get; init; }
 }
 
 /// <summary>AL ViewState.shop 的 ShopCell 原样字段。</summary>

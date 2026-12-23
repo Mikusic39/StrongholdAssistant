@@ -16,18 +16,18 @@ try {
     meta = @{
       gameVersion='V3_1_1'; modeId='mode_single_20'; mapId='act3autochess_m01'; round=1
       hp=25; initialHp=25; deployCap=8; gold=20; level=1; price=4
-      strategyId='band_amiya'; bossId='boss_1'
+      strategyId='band_amiya'; bossId='enemy_9013_acstmk'
     }
     units = @{
       board = @(@{ uid=101; charId='char_4207_branch'; name='branch'; x=2; y=4; dir=1; elite=$false; items=@(); itemElites=@() })
       bench = @()
     }
     summons = @()
-    bonds = @(@{ id='yanShip'; count=0; tier=0; layers=0; active=$false })
+    bonds = @(@{ id='yanShip'; count=0; tier=0; layers=0; active=$false }, @{ id='preciShip'; count=0; tier=0; layers=0; active=$false })
     shop = @()
     history = @()
     context = @{
-      targets = @{ mainCovenant='yan'; secondCovenant='sargon' }
+      targets = @{ mainCovenant='yan'; secondCovenant='preci' }
       shopSlots = @(
         @{ slot=0; kind='equipment'; cardId='chess_item_1_01_e_a'; tier=1; price=1; bought=$false },
         @{ slot=1; kind='operator'; cardId='char_4207_branch'; tier=1; price=1; bought=$false },
@@ -45,6 +45,11 @@ try {
   $s = Invoke-RestMethod 'http://127.0.0.1:8765/state' -Method Post -ContentType 'application/json' -Body $state
   $a = Invoke-RestMethod 'http://127.0.0.1:8765/shop-advice' -Method Post -ContentType 'application/json' -Body $state
   if ($a.status -ne 'ready') { throw "expected ready, got $($a.status): $($a.missingInputs -join ',')" }
+  if ($a.missingInputs -contains 'secondaryCovenant' -or $a.missingInputs -contains 'deployCap' -or $a.missingInputs -contains 'boss') { throw 'canonical mapping regression' }
+  $disabled = $state | ConvertFrom-Json
+  $disabled.bonds[1] | Add-Member -NotePropertyName incomplete -NotePropertyValue $true
+  $off = Invoke-RestMethod 'http://127.0.0.1:8765/shop-advice' -Method Post -ContentType 'application/json' -Body ($disabled | ConvertTo-Json -Depth 12)
+  if ($off.missingInputs -notcontains 'secondaryCovenant') { throw 'explicit incomplete was ignored' }
 
   $bad = $state | ConvertFrom-Json
   $bad.meta.modeId = 'mode_multi_normal'
