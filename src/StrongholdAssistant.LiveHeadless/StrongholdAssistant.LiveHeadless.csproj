@@ -12,5 +12,6 @@
     <Compile Include="../StrongholdAssistant.Host/ShopPolicy.cs" Link="ShopPolicy.cs" />
     <Content Include="../../data/models/garrison-sp3/**/*" Link="data/models/garrison-sp3/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../data/strategies.json" Link="data/strategies.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../data/covenant_ship_map.json" Link="data/covenant_ship_map.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
